@@ -1,0 +1,57 @@
+---
+title: "Go"
+description: "Installs Go and common Go utilities. Auto-detects latest version and installs needed dependencies."
+---
+
+The Go feature installs Go and common Go utilities into your dev container. It auto-detects the latest available version and installs all required dependencies, including `golangci-lint` for static analysis.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "latest",
+      "golangciLintVersion": "latest"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a Go version to install. Accepts `latest`, `none`, or a specific version such as `1.24` or `1.23`.
+</ParamField>
+
+<ParamField path="golangciLintVersion" type="string" default="latest">
+  Version of golangci-lint to install. Accepts `latest` or a specific version string.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `GOROOT` | `/usr/local/go` |
+| `GOPATH` | `/go` |
+| `PATH` | `/usr/local/go/bin:/go/bin:${PATH}` |
+
+## VS Code extensions
+
+- `golang.Go`
+
+## Notes
+
+This feature adds `SYS_PTRACE` capability and sets `seccomp=unconfined` to support Go debuggers such as Delve.
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {}
+  },
+  "capAdd": ["SYS_PTRACE"],
+  "securityOpt": ["seccomp=unconfined"]
+}
+```
+
+This feature works on recent versions of Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, Alma, and Rocky Linux distributions with the `apt`, `yum`, `dnf`, or `microdnf` package manager installed. `bash` is required to execute the install script.

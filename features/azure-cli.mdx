@@ -1,0 +1,51 @@
+---
+title: "Azure CLI"
+description: "Installs the Azure CLI along with needed dependencies. Useful for base Dockerfiles that often are missing required install dependencies like gpg."
+---
+
+This feature installs the Azure Command Line Interface (CLI) and all required system dependencies (including `gpg`) that are commonly absent from minimal base images. Optionally installs [Azure Bicep](https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview) and additional Azure CLI extensions.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/azure-cli:1": {
+    "version": "latest",
+    "installBicep": false
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter an Azure CLI version. Available versions may vary by Linux distribution.
+</ParamField>
+
+<ParamField path="extensions" type="string" default="">
+  Optional comma-separated list of Azure CLI extensions to install (e.g. `azure-devops,containerapp`).
+</ParamField>
+
+<ParamField path="installBicep" type="boolean" default="false">
+  Optionally install Azure Bicep alongside the Azure CLI.
+</ParamField>
+
+<ParamField path="bicepVersion" type="string" default="latest">
+  Select or enter a Bicep version to install when `installBicep` is `true`. Accepts `latest` or a specific version such as `v0.31.92`.
+</ParamField>
+
+<ParamField path="installUsingPython" type="boolean" default="false">
+  Install the Azure CLI using Python instead of pipx.
+</ParamField>
+
+## VS Code extensions
+
+| Extension | Description |
+|---|---|
+| `ms-vscode.azurecli` | Azure CLI extension for VS Code — run Azure CLI commands with IntelliSense support |
+
+## Notes
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

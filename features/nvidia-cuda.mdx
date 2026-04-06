@@ -1,0 +1,80 @@
+---
+title: "NVIDIA CUDA"
+description: "Installs shared libraries for NVIDIA CUDA."
+---
+
+This feature installs NVIDIA CUDA shared libraries, making GPU-accelerated computing available inside the dev container. It is only useful when the dev container runs on a host machine with a physical NVIDIA GPU and the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/overview.html) installed on the host.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/nvidia-cuda:3": {
+    "cudaVersion": "12.5",
+    "installCudnn": false,
+    "installToolkit": false
+  }
+}
+```
+
+## Options
+
+<ParamField path="cudaVersion" type="string" default="12.5">
+  Version of CUDA to install. Supported versions: `12.5`, `12.4`, `12.3`, `12.2`, `12.1`, `12.0`, `11.8`, `11.7`, `11.6`, `11.5`, `11.4`, `11.3`, `11.2`.
+</ParamField>
+
+<ParamField path="installCudnn" type="boolean" default="false">
+  Additionally install the CUDA Deep Neural Network (cuDNN) shared library.
+</ParamField>
+
+<ParamField path="installCudnnDev" type="boolean" default="false">
+  Additionally install cuDNN development libraries and headers (required when compiling code that links against cuDNN).
+</ParamField>
+
+<ParamField path="installNvtx" type="boolean" default="false">
+  Additionally install the NVIDIA Tools Extension (NVTX) for profiling and annotation.
+</ParamField>
+
+<ParamField path="installToolkit" type="boolean" default="false">
+  Additionally install the full NVIDIA CUDA Toolkit (compilers, profilers, and development tools).
+</ParamField>
+
+<ParamField path="cudnnVersion" type="string" default="automatic">
+  Version of cuDNN to install when `installCudnn` or `installCudnnDev` is `true`. Use `automatic` to select a compatible version for the chosen `cudaVersion`. Specific versions supported: `9.4.0.58`, `9.3.0.75`, `9.2.1.18`, `9.2.0.82`, `9.1.1.17`, `9.1.0.70`, `9.0.0.312`, `8.9.5.29` and earlier 8.x releases.
+</ParamField>
+
+## Enabling GPU passthrough
+
+Add `hostRequirements` to your `devcontainer.json` to request GPU access:
+
+```jsonc devcontainer.json
+{
+  "hostRequirements": {
+    "gpu": "optional"
+  }
+}
+```
+
+<Tip>
+Using `"gpu": "optional"` allows the container to start on both GPU and CPU hosts. Using `"gpu": true` will fail on CPU-only machines.
+</Tip>
+
+After the container starts, verify GPU visibility with:
+
+```bash
+nvidia-smi
+```
+
+## Installing the NVIDIA Container Toolkit
+
+If `nvidia-smi` is not available inside the container, install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/overview.html) on the **host** machine first. Ensure the NVIDIA driver for your Linux distribution is installed before installing the toolkit.
+
+<Warning>
+This feature installs CUDA libraries only. It does not install NVIDIA drivers — those must be installed on the host machine separately.
+</Warning>
+
+## Notes
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

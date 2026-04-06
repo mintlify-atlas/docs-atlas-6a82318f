@@ -1,0 +1,47 @@
+---
+title: "PHP"
+description: "Installs PHP and optionally Composer into your dev container."
+---
+
+The PHP feature installs PHP from source into your dev container. Composer, the PHP dependency manager, is installed by default.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/php:1": {
+      "version": "latest",
+      "installComposer": true
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a PHP version to install. Accepts `latest`, `none`, or a specific version such as `8`, `8.2`, or `8.2.0`.
+</ParamField>
+
+<ParamField path="installComposer" type="boolean" default="true">
+  Install PHP Composer, the dependency manager for PHP.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `PHP_PATH` | `/usr/local/php/current` |
+| `PATH` | `/usr/local/php/current/bin:${PATH}` |
+
+## VS Code extensions
+
+- `xdebug.php-debug`
+- `bmewburn.vscode-intelephense-client`
+- `xdebug.php-pack`
+- `devsense.phptools-vscode`
+
+## Notes
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

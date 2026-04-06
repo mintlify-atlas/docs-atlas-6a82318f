@@ -1,0 +1,38 @@
+---
+title: "AWS CLI"
+description: "Installs the AWS CLI along with needed dependencies. Useful for base Dockerfiles that often are missing required install dependencies like gpg."
+---
+
+This feature installs the AWS Command Line Interface (CLI) v2 and all required system dependencies (including `gpg`) that are commonly absent from minimal base images. After installation, the `aws` command is available on the `PATH`.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/aws-cli:1": {
+    "version": "latest"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter an AWS CLI version to install. Available versions are listed in the [AWS CLI v2 changelog](https://github.com/aws/aws-cli/blob/v2/CHANGELOG.rst).
+</ParamField>
+
+<ParamField path="verbose" type="boolean" default="true">
+  Suppress verbose output during installation when set to `true`.
+</ParamField>
+
+## VS Code extensions
+
+| Extension | Description |
+|---|---|
+| `AmazonWebServices.aws-toolkit-vscode` | AWS Toolkit for VS Code — browse resources, invoke Lambda functions, and work with CloudFormation stacks |
+
+## Notes
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

@@ -1,0 +1,83 @@
+---
+title: "Java"
+description: "Installs Java, SDKMAN! (if not installed), and needed dependencies."
+---
+
+The Java feature installs Java via SDKMAN!, along with optional build tools including Gradle, Maven, Ant, and Groovy. Multiple JDK distributions and versions are supported.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "latest",
+      "jdkDistro": "ms"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a Java version to install. Accepts `latest`, `none`, or a specific version such as `21`, `17`, `11`, or `8`.
+</ParamField>
+
+<ParamField path="additionalVersions" type="string" default="">
+  Additional Java versions to install, separated by commas.
+</ParamField>
+
+<ParamField path="jdkDistro" type="string" default="ms">
+  Select or enter a JDK distribution. Accepts `ms` (Microsoft), `open` (Eclipse Temurin / OpenJDK), `oracle`, `tem` (Temurin), or `amzn` (Amazon Corretto).
+</ParamField>
+
+<ParamField path="installGradle" type="boolean" default="false">
+  Install Gradle, a build automation tool for multi-language software development.
+</ParamField>
+
+<ParamField path="gradleVersion" type="string" default="latest">
+  Select or enter a Gradle version. Accepts `latest` or a specific version such as `7.5.1` or `6.9.3`.
+</ParamField>
+
+<ParamField path="installMaven" type="boolean" default="false">
+  Install Maven, a project management and build tool for Java.
+</ParamField>
+
+<ParamField path="mavenVersion" type="string" default="latest">
+  Select or enter a Maven version. Accepts `latest` or a specific version such as `3.8.6` or `3.6.3`.
+</ParamField>
+
+<ParamField path="installAnt" type="boolean" default="false">
+  Install Ant, a build automation tool for Java projects.
+</ParamField>
+
+<ParamField path="antVersion" type="string" default="latest">
+  Select or enter an Ant version. Accepts `latest` or a specific version such as `1.10.12`.
+</ParamField>
+
+<ParamField path="installGroovy" type="boolean" default="false">
+  Install Groovy, a powerful, optionally typed and dynamic language with static-typing and static compilation capabilities.
+</ParamField>
+
+<ParamField path="groovyVersion" type="string" default="latest">
+  Select or enter a Groovy version. Accepts `latest` or a specific version such as `4.0.16` or `3.0.19`.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `SDKMAN_DIR` | `/usr/local/sdkman` |
+| `JAVA_HOME` | `/usr/local/sdkman/candidates/java/current` |
+| `PATH` | `/usr/local/sdkman/bin:/usr/local/sdkman/candidates/java/current/bin:/usr/local/sdkman/candidates/gradle/current/bin:/usr/local/sdkman/candidates/maven/current/bin:/usr/local/sdkman/candidates/ant/current/bin:${PATH}` |
+
+## VS Code extensions
+
+- `vscjava.vscode-java-pack`
+
+## Notes
+
+For licensing information on the available JDK distributions, see the [NOTICE.txt](https://github.com/devcontainers/features/tree/main/src/java/NOTICE.txt) file in the source repository.
+
+This feature works on Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, Alma, and Rocky Linux distributions with the `apt`, `yum`, `dnf`, or `microdnf` package manager installed.

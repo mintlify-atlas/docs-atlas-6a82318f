@@ -1,0 +1,41 @@
+---
+title: "Ruby (via rvm)"
+description: "Installs Ruby, rvm, rbenv, common Ruby utilities, and needed dependencies."
+---
+
+The Ruby feature installs Ruby via rvm, along with rbenv and common Ruby utilities. It manages Ruby versions through rvm and makes the selected version available on the `PATH`.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/ruby:1": {
+      "version": "latest"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a Ruby version to install. Accepts `latest`, `none`, or a specific version such as `3.4` or `3.2`.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `GEM_PATH` | `/usr/local/rvm/gems/default:/usr/local/rvm/gems/default@global` |
+| `GEM_HOME` | `/usr/local/rvm/gems/default` |
+| `MY_RUBY_HOME` | `/usr/local/rvm/rubies/default` |
+| `PATH` | `/usr/local/rvm/gems/default/bin:/usr/local/rvm/gems/default@global/bin:/usr/local/rvm/rubies/default/bin:/usr/local/share/rbenv/bin:${PATH}` |
+
+## VS Code extensions
+
+- `shopify.ruby-lsp`
+
+## Notes
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

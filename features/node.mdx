@@ -1,0 +1,80 @@
+---
+title: "Node.js"
+description: "Installs Node.js, nvm, yarn, pnpm, and needed dependencies."
+---
+
+The Node.js feature installs Node.js via nvm, along with yarn and pnpm. It supports multiple Node.js versions and provides flexible installation options for package managers and native module compilation dependencies.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "lts"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="lts">
+  Select or enter a Node.js version to install. Accepts `lts`, `latest`, `none`, or a specific major version such as `22` or `20`.
+</ParamField>
+
+<ParamField path="nodeGypDependencies" type="boolean" default="true">
+  Install dependencies required to compile native Node.js modules (node-gyp).
+</ParamField>
+
+<ParamField path="nvmInstallPath" type="string" default="/usr/local/share/nvm">
+  The path where NVM will be installed.
+</ParamField>
+
+<ParamField path="pnpmVersion" type="string" default="latest">
+  Select or enter the pnpm version to install. Accepts `latest`, `none`, or a specific version such as `8.8.0`.
+</ParamField>
+
+<ParamField path="nvmVersion" type="string" default="latest">
+  Version of NVM to install. Accepts `latest` or a specific version such as `0.39`.
+</ParamField>
+
+<ParamField path="installYarnUsingApt" type="boolean" default="false">
+  On Debian and Ubuntu, install Yarn globally via APT instead of Corepack. On other Linux distributions, Yarn is always installed via Corepack with an NPM fallback.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `NVM_DIR` | `/usr/local/share/nvm` |
+| `NVM_SYMLINK_CURRENT` | `true` |
+| `PATH` | `/usr/local/share/nvm/current/bin:${PATH}` |
+
+## VS Code extensions
+
+- `dbaeumer.vscode-eslint`
+
+## Notes
+
+### Using nvm from lifecycle commands
+
+Lifecycle commands such as `postCreateCommand` run in non-interactive, non-login shells where nvm is not automatically sourced. Source the nvm startup script explicitly before using it:
+
+```jsonc devcontainer.json
+{
+  "postCreateCommand": ". ${NVM_DIR}/nvm.sh && nvm install --lts"
+}
+```
+
+Note that the default shell in these contexts is `sh`, not `bash` — use `. ${NVM_DIR}/nvm.sh` instead of `source ${NVM_DIR}/nvm.sh`.
+
+Alternatively, start an interactive bash shell:
+
+```jsonc devcontainer.json
+{
+  "postCreateCommand": "bash -i -c 'nvm install --lts'"
+}
+```
+
+This feature works on Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, Alma, and Rocky Linux distributions with the `apt`, `yum`, `dnf`, or `microdnf` package manager installed. Red Hat 7 family distributions must use Node.js versions below 18 due to system library constraints.

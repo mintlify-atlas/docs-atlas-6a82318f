@@ -1,0 +1,148 @@
+---
+title: "Light-weight Desktop"
+description: "Adds a lightweight Fluxbox-based desktop to the container, accessible via a VNC viewer or web browser. GUI commands run from the VS Code terminal open on the desktop automatically."
+---
+
+The `desktop-lite` feature installs a lightweight [Fluxbox](http://fluxbox.org/) desktop environment inside the container. The desktop is exposed over VNC and via a browser-based [noVNC](https://novnc.com/) client. Any GUI application launched from the VS Code integrated terminal automatically appears on the desktop.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/desktop-lite:1": {
+    "password": "vscode",
+    "webPort": "6080",
+    "vncPort": "5901",
+    "noVncVersion": "1.6.0"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Currently unused. Reserved for future use.
+</ParamField>
+
+<ParamField path="noVncVersion" type="string" default="1.6.0">
+  The version of noVNC to use for the browser-based VNC client.
+</ParamField>
+
+<ParamField path="password" type="string" default="vscode">
+  Password for desktop connections. Set to `noPassword` to allow passwordless connections from localhost. Common values: `vscode`, `codespaces`, `password`.
+</ParamField>
+
+<ParamField path="webPort" type="string" default="6080">
+  Port for the noVNC web client. Forward this port to access the desktop from a browser.
+</ParamField>
+
+<ParamField path="vncPort" type="string" default="5901">
+  Port for the TigerVNC server. Forward this port to connect with a VNC viewer application.
+</ParamField>
+
+## Environment variables
+
+<ParamField path="DISPLAY" type="string">
+  Set to `:1`. Tells GUI applications which X display to render to, ensuring they appear on the Fluxbox desktop.
+</ParamField>
+
+## Connecting to the desktop
+
+### Browser (noVNC)
+
+<Steps>
+  <Step title="Forward the noVNC port">
+    Add port `6080` to `devcontainer.json`:
+
+    ```jsonc devcontainer.json
+    "forwardPorts": [6080],
+    "portsAttributes": {
+      "6080": {
+        "label": "desktop"
+      }
+    }
+    ```
+
+    Or use the **Ports** view in VS Code (F1 → "Ports: Focus on Ports View").
+  </Step>
+
+  <Step title="Open in browser">
+    In the Ports view, select port `6080` and click the Globe icon to open the noVNC client.
+  </Step>
+
+  <Step title="Connect">
+    Click **Connect** and enter the desktop password (`vscode` by default).
+  </Step>
+</Steps>
+
+### VNC viewer
+
+<Steps>
+  <Step title="Forward the VNC port">
+    Forward port `5901` to your local machine. For the Dev Container CLI, use the `appPort` property instead of `forwardPorts`.
+  </Step>
+
+  <Step title="Connect with a VNC viewer">
+    Open your VNC viewer (e.g., [RealVNC Viewer](https://www.realvnc.com/en/connect/download/viewer/)) and connect to `localhost:5901`. Set the color depth to 24-bit for full color.
+  </Step>
+
+  <Step title="Authenticate">
+    Enter the desktop password (`vscode` by default).
+  </Step>
+</Steps>
+
+## Customizing Fluxbox
+
+Right-click anywhere on the desktop to open the application menu. Configuration files are located in `$HOME/.fluxbox`. If you add custom Fluxbox configuration to this path in your base image or Dockerfile, the feature uses it instead of the default configuration.
+
+See the [Fluxbox menu documentation](http://www.fluxbox.org/help/man-fluxbox-menu.php) for format details.
+
+## Installing a browser
+
+**Firefox ESR** — add to your `.devcontainer/Dockerfile`:
+
+```dockerfile
+RUN apt-get update && export DEBIAN_FRONTEND=noninteractive && apt-get install -y firefox-esr
+```
+
+**Google Chrome** — add to your `.devcontainer/Dockerfile`:
+
+```dockerfile
+RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
+    && curl -sSL https://dl.google.com/linux/direct/google-chrome-stable_current_$(dpkg --print-architecture).deb -o /tmp/chrome.deb \
+    && apt-get -y install /tmp/chrome.deb
+```
+
+<Note>
+  Chrome sandbox support requires a non-root user. Use the `common-utils` feature to set one up, or launch Chrome with `google-chrome --no-sandbox`.
+</Note>
+
+## Notes
+
+<Warning>
+  If applications crash inside the desktop, you may need to increase shared memory. Add the following to `devcontainer.json`:
+
+  ```jsonc devcontainer.json
+  "runArgs": ["--shm-size=1g"]
+  ```
+
+  Or with Docker Compose:
+
+  ```yaml
+  services:
+    your-service-here:
+      shm_size: '1gb'
+  ```
+</Warning>
+
+<Note>
+  The desktop environment is started via the feature's entrypoint script (`/usr/local/share/desktop-init.sh`) each time the container starts. The feature sets `init: true` to enable proper process management.
+</Note>
+
+<Note>
+  The `desktop-lite` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

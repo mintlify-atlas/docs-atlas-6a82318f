@@ -1,0 +1,91 @@
+---
+title: "Common Utilities"
+description: "Installs a set of common command line utilities, Oh My Zsh!, and sets up a non-root user."
+---
+
+The `common-utils` feature installs a curated set of command line utilities, configures Oh My Zsh!, and creates a non-root user with a customized shell prompt. It is a foundational feature used by many dev container images and is typically installed first.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/common-utils:2": {
+    "installZsh": true,
+    "configureZshAsDefaultShell": false,
+    "installOhMyZsh": true,
+    "installOhMyZshConfig": true,
+    "upgradePackages": true,
+    "username": "automatic",
+    "userUid": "automatic",
+    "userGid": "automatic",
+    "nonFreePackages": false,
+    "installSsl": true
+  }
+}
+```
+
+## Options
+
+<ParamField path="installZsh" type="boolean" default="true">
+  Install ZSH.
+</ParamField>
+
+<ParamField path="configureZshAsDefaultShell" type="boolean" default="false">
+  Change the default shell to ZSH.
+</ParamField>
+
+<ParamField path="installOhMyZsh" type="boolean" default="true">
+  Install Oh My Zsh!.
+</ParamField>
+
+<ParamField path="installOhMyZshConfig" type="boolean" default="true">
+  Allow installing the default dev container `.zshrc` templates.
+</ParamField>
+
+<ParamField path="upgradePackages" type="boolean" default="true">
+  Upgrade OS packages during setup.
+</ParamField>
+
+<ParamField path="username" type="string" default="automatic">
+  Name of the non-root user to configure. Set to `none` to skip user creation. Use `automatic` to detect or create a default user. Common values: `devcontainer`, `vscode`, `codespace`.
+</ParamField>
+
+<ParamField path="userUid" type="string" default="automatic">
+  UID for the non-root user. Use `automatic` to assign the next available UID.
+</ParamField>
+
+<ParamField path="userGid" type="string" default="automatic">
+  GID for the non-root user. Use `automatic` to assign the next available GID.
+</ParamField>
+
+<ParamField path="nonFreePackages" type="boolean" default="false">
+  Add packages from the non-free Debian repository. Applies to Debian only.
+</ParamField>
+
+<ParamField path="installSsl" type="boolean" default="true">
+  Install SSL certificates and tooling.
+</ParamField>
+
+## Notes
+
+<Warning>
+  Many dev container base images have already allocated UID and GID `1000`. Adding this feature with `userUid: "1000"` or `userGid: "1000"` on top of such images will cause a build error. Use `automatic` or choose a different UID/GID such as `1001`.
+</Warning>
+
+### Customizing the command prompt
+
+By default, the shell prompt shows information about the current git repository. For large repositories, this can cause a slow prompt. You can adjust the behavior from a terminal or in `postStartCommand`:
+
+```bash
+# Enable the "dirty" indicator (uncommitted changes)
+git config devcontainers-theme.show-dirty 1
+
+# Disable git info in the prompt entirely
+git config devcontainers-theme.hide-status 1
+```
+
+For ZSH, the default theme is a standard Oh My Zsh! theme. Change it by editing the `ZSH_THEME` variable in `~/.zshrc`.
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, RockyLinux, and Alpine Linux.

@@ -1,0 +1,88 @@
+---
+title: "Nix Package Manager"
+description: "Installs the Nix package manager and optionally a set of packages."
+---
+
+The `nix` feature installs the [Nix](https://nixos.org/) package manager and optionally installs a list of packages or a Nix Flake into the profile. Nix provides reproducible, declarative package management and supports both multi-user and single-user installation models.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/nix:1": {
+    "version": "latest",
+    "multiUser": true,
+    "packages": "nixpkgs.ripgrep,nixpkgs.fd",
+    "useAttributePath": false,
+    "flakeUri": "",
+    "extraNixConfig": ""
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Version of Nix to install. Use `latest` for the most recent stable release, or specify a version number such as `2.11`.
+</ParamField>
+
+<ParamField path="multiUser" type="boolean" default="true">
+  Perform a multi-user install instead of a single-user install. See the [installation model comparison](#multi-user-vs-single-user-installs) below.
+</ParamField>
+
+<ParamField path="packages" type="string" default="">
+  Optional comma-separated list of Nix packages to install into the profile. For example: `nixpkgs.hello,nixpkgs.curl`.
+</ParamField>
+
+<ParamField path="useAttributePath" type="boolean" default="false">
+  Use the exact attribute path of a package in the Nixpkgs repository. Aligns with the `nix-env -iA` command. When enabled, package names must be fully-qualified attribute paths (e.g., `nixpkgs.hello`).
+</ParamField>
+
+<ParamField path="flakeUri" type="string" default="">
+  Optional URI to a Nix Flake to install into the profile. Remote URIs work best (e.g., `github:nixos/nixpkgs/nixpkgs-unstable#hello`). Local file paths require the file to be present in the image.
+</ParamField>
+
+<ParamField path="extraNixConfig" type="string" default="">
+  Optional comma-separated list of extra configuration lines to append to `/etc/nix/nix.conf`.
+</ParamField>
+
+## Environment variables
+
+<ParamField path="PATH" type="string">
+  Extended to include `/nix/var/nix/profiles/default/bin` and `/nix/var/nix/profiles/default/sbin` so that Nix-installed binaries are available on the path.
+</ParamField>
+
+## Multi-user vs. single-user installs
+
+| Model | Pros | Cons |
+|---|---|---|
+| **Multi-user** (default) | Works with any user including root. Unaffected by UID/GID changes. | Requires Nix 2.11+. Container must run as root or have `sudo` with passwordless access for the `remoteUser`. |
+| **Single-user** | No root or `sudo` required. | Only works for the user specified in `remoteUser`. UID/GID changes break Nix access. |
+
+### Manually starting the Nix daemon
+
+If `sudo` requires a password, the Nix daemon cannot start automatically. Start it manually from a terminal:
+
+```bash
+sudo /usr/local/share/nix-entrypoint.sh
+```
+
+Use the same command to restart a stopped daemon. Logs are written to `/tmp/nix-daemon.log`.
+
+## Notes
+
+<Tip>
+  For Flake URIs, remote paths work best. To use a local Flake from your source tree, add the install command to `postCreateCommand` in `devcontainer.json` instead of using the `flakeUri` option.
+</Tip>
+
+<Note>
+  Nix packages are stored in a named Docker volume (`nix-store-${devcontainerId}`) mounted at `/nix`. This volume persists across container rebuilds.
+</Note>
+
+<Note>
+  The `nix` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, RockyLinux, and Alpine Linux.

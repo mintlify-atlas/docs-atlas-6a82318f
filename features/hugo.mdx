@@ -1,0 +1,51 @@
+---
+title: "Hugo"
+description: "Installs Hugo, a popular open-source static site generator written in Go."
+---
+
+The `hugo` feature installs [Hugo](https://gohugo.io/), a fast open-source static site generator. You can install the standard build or the extended edition, which adds support for SASS/SCSS compilation and other advanced features.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/hugo:1": {
+    "version": "latest",
+    "extended": false
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  The version of Hugo to install. Use `latest` for the most recent release, or specify a version number (e.g., `0.124.1`).
+</ParamField>
+
+<ParamField path="extended" type="boolean" default="false">
+  Install the Hugo extended edition. Required for projects that use SASS/SCSS processing or other features exclusive to the extended build.
+</ParamField>
+
+## Environment variables
+
+<ParamField path="HUGO_DIR" type="string">
+  Set to `/usr/local/hugo`. The root directory where Hugo is installed.
+</ParamField>
+
+<ParamField path="PATH" type="string">
+  Extended to include `/usr/local/hugo/bin` so that the `hugo` binary is available on the path.
+</ParamField>
+
+## Notes
+
+<Tip>
+  If your site uses custom themes that rely on SASS/SCSS (for example, many Hugo themes do), set `extended` to `true` to avoid build errors.
+</Tip>
+
+<Note>
+  The `hugo` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

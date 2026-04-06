@@ -1,0 +1,84 @@
+---
+title: "Terraform, tflint, and Terragrunt"
+description: "Installs the Terraform CLI and optionally TFLint and Terragrunt. Auto-detects latest version and installs needed dependencies."
+---
+
+This feature installs the Terraform CLI along with optional tooling for linting (`tflint`), workflow management (`terragrunt`), policy enforcement (`sentinel`), security scanning (`tfsec`), and documentation generation (`terraform-docs`). Versions are auto-detected unless you specify one explicitly.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/terraform:1": {
+    "version": "latest",
+    "tflint": "latest",
+    "terragrunt": "latest"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Terraform version to install. Common values: `latest`, `none`, `1.1`, `1.0`, `0.15`.
+</ParamField>
+
+<ParamField path="tflint" type="string" default="latest">
+  TFLint version to install. See the [TFLint releases](https://github.com/terraform-linters/tflint/releases) page for available versions. Common values: `latest`, `0.47.0`, `0.46.1`.
+</ParamField>
+
+<ParamField path="terragrunt" type="string" default="latest">
+  Terragrunt version to install.
+</ParamField>
+
+<ParamField path="installSentinel" type="boolean" default="false">
+  Install HashiCorp Sentinel — a language and framework for policy built to be embedded in existing software to enable fine-grained, logic-based policy decisions.
+</ParamField>
+
+<ParamField path="installTFsec" type="boolean" default="false">
+  Install tfsec — a static analysis tool that spots potential misconfigurations in your Terraform code.
+</ParamField>
+
+<ParamField path="installTerraformDocs" type="boolean" default="false">
+  Install terraform-docs — a utility to generate documentation from Terraform modules.
+</ParamField>
+
+<ParamField path="httpProxy" type="string" default="">
+  Connect to a keyserver using a proxy by configuring this option.
+</ParamField>
+
+<ParamField path="customDownloadServer" type="string" default="">
+  Custom server URL for downloading Terraform and Sentinel packages, including protocol (e.g. `https://releases.hashicorp.com`). Defaults to the official HashiCorp download server when left empty.
+</ParamField>
+
+## VS Code extensions
+
+| Extension | Description |
+|---|---|
+| `HashiCorp.terraform` | Official HashiCorp Terraform extension with language server support |
+
+## Custom download server
+
+The `customDownloadServer` option lets you specify an alternative server for downloading Terraform and Sentinel packages. This is useful for organizations that maintain internal mirrors or proxy HashiCorp downloads. The server must mirror the HashiCorp releases directory structure.
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/terraform:1": {
+    "customDownloadServer": "https://my-mirror.example.com"
+  }
+}
+```
+
+<Warning>
+Always verify that a custom download server is trustworthy and maintained by your organization. The feature performs SHA256 integrity checks, but these are only as reliable as the source providing the checksums. When possible, use the official HashiCorp download server.
+</Warning>
+
+## Licensing
+
+On August 10, 2023, HashiCorp moved Terraform from the MPL v2 open-source license to the BSL v1.1 license, starting with version 1.6. Review the [Terraform license](https://github.com/hashicorp/terraform/blob/main/LICENSE) before using Terraform 1.6 or later in commercial contexts.
+
+## Notes
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

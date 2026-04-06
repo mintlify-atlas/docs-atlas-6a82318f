@@ -1,0 +1,82 @@
+---
+title: "Docker (Docker-in-Docker)"
+description: "Create child containers inside a container, independent from the host's docker instance. Installs Docker extension in the container along with needed CLIs."
+---
+
+The Docker-in-Docker feature runs a dedicated Docker daemon **inside** your dev container. Containers you start are isolated from the host Docker instance, which means bind mounts and networking behave consistently regardless of where the dev container is running.
+
+<Warning>
+This feature requires `"privileged": true` on the dev container. A dedicated volume (`dind-var-lib-docker-<devcontainerId>`) is mounted at `/var/lib/docker` to persist the Docker layer cache across rebuilds.
+</Warning>
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/docker-in-docker:2": {
+    "version": "latest",
+    "moby": true,
+    "dockerDashComposeVersion": "v2"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a Docker/Moby Engine version. Availability can vary by OS version. Common values: `latest`, `none`, `20.10`.
+</ParamField>
+
+<ParamField path="moby" type="boolean" default="true">
+  Install the OSS Moby build instead of Docker CE.
+</ParamField>
+
+<ParamField path="mobyBuildxVersion" type="string" default="latest">
+  Install a specific version of moby-buildx when using Moby.
+</ParamField>
+
+<ParamField path="dockerDashComposeVersion" type="string" default="v2">
+  Default version of Docker Compose. Accepted values: `v1`, `v2`, `none`.
+</ParamField>
+
+<ParamField path="azureDnsAutoDetection" type="boolean" default="true">
+  Allow automatically setting the dockerd DNS server when the installation script detects it is running in Azure.
+</ParamField>
+
+<ParamField path="dockerDefaultAddressPool" type="string" default="">
+  Define default address pools for Docker networks. Example: `base=192.168.0.0/16,size=24`.
+</ParamField>
+
+<ParamField path="installDockerBuildx" type="boolean" default="true">
+  Install Docker Buildx.
+</ParamField>
+
+<ParamField path="installDockerComposeSwitch" type="boolean" default="false">
+  Install Compose Switch, a replacement for the Compose V1 `docker-compose` (Python) executable. Translates commands to Compose V2 `docker compose`.
+</ParamField>
+
+<ParamField path="disableIp6tables" type="boolean" default="false">
+  Disable ip6tables. This option is only applicable for Docker versions 27 and greater.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `DOCKER_BUILDKIT` | `1` |
+
+## VS Code extensions
+
+| Extension | Description |
+|---|---|
+| `ms-azuretools.vscode-containers` | Docker extension for building and managing containers from VS Code |
+
+## Notes
+
+<Note>
+The host and the container must be running on the same chip architecture. You cannot use Docker-in-Docker with an emulated `linux/amd64` image on an Apple Silicon Mac (e.g. `FROM --platform=linux/amd64 ...`).
+</Note>
+
+<Tip>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Tip>

@@ -1,0 +1,76 @@
+---
+title: "Python"
+description: "Installs the provided version of Python, as well as PIPX, and other common Python utilities. JupyterLab is conditionally installed with the python feature. Note: May require source code compilation."
+---
+
+The Python feature installs Python, PIPX, and a curated set of common Python development tools into your dev container. JupyterLab can be enabled optionally. Some versions may require source code compilation.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "latest",
+      "installTools": true
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="os-provided">
+  Select a Python version to install. Accepts `latest`, `os-provided`, `none`, or a specific version such as `3.12` or `3.11`.
+</ParamField>
+
+<ParamField path="installTools" type="boolean" default="true">
+  Whether to install the tools specified by `toolsToInstall`.
+</ParamField>
+
+<ParamField path="toolsToInstall" type="string" default="flake8,autopep8,black,yapf,mypy,pydocstyle,pycodestyle,bandit,pipenv,virtualenv,pytest,pylint">
+  Comma-separated list of Python tools to install when `installTools` is `true`.
+</ParamField>
+
+<ParamField path="optimize" type="boolean" default="false">
+  Optimize Python for performance when compiled. Enabling this significantly increases build time.
+</ParamField>
+
+<ParamField path="enableShared" type="boolean" default="false">
+  Enable building a shared Python library (`libpython`).
+</ParamField>
+
+<ParamField path="installPath" type="string" default="/usr/local/python">
+  The path where Python will be installed.
+</ParamField>
+
+<ParamField path="installJupyterlab" type="boolean" default="false">
+  Install JupyterLab, a web-based interactive development environment for notebooks.
+</ParamField>
+
+<ParamField path="configureJupyterlabAllowOrigin" type="string" default="">
+  Configure JupyterLab to accept HTTP requests from the specified origin.
+</ParamField>
+
+<ParamField path="httpProxy" type="string" default="">
+  Connect to GPG keyservers using a proxy for fetching source code signatures.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `PYTHON_PATH` | `/usr/local/python/current` |
+| `PIPX_HOME` | `/usr/local/py-utils` |
+| `PIPX_BIN_DIR` | `/usr/local/py-utils/bin` |
+| `PATH` | `/usr/local/python/current/bin:/usr/local/py-utils/bin:/usr/local/jupyter:${PATH}` |
+
+## VS Code extensions
+
+- `ms-python.python`
+- `ms-python.vscode-pylance`
+- `ms-python.autopep8`
+
+## Notes
+
+This feature works on recent versions of Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, Alma, and Rocky Linux distributions with the `apt`, `yum`, `dnf`, or `microdnf` package manager installed. `bash` is required to execute the install script.

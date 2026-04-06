@@ -1,0 +1,61 @@
+---
+title: "Dotnet CLI"
+description: "This Feature installs the latest .NET SDK, which includes the .NET CLI and the shared runtime. Options are provided to choose a different version or additional versions."
+---
+
+The Dotnet CLI feature installs the .NET SDK into your dev container, including the .NET CLI and shared runtime. You can install a single version, multiple SDK versions, standalone runtimes, ASP.NET Core runtimes, and optional workloads.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "latest"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a .NET SDK version. Accepts `latest`, `lts`, `none`, or a specific version such as `9.0`, `8.0`, or `6.0.412`. Use `X.Y-preview` or `X.Y-daily` for prerelease builds.
+</ParamField>
+
+<ParamField path="additionalVersions" type="string" default="">
+  Additional .NET SDK versions to install, separated by commas. Accepts the same values as `version`.
+</ParamField>
+
+<ParamField path="dotnetRuntimeVersions" type="string" default="">
+  Additional .NET runtime versions to install, separated by commas. Useful when you need to run .NET apps without building them from source. Accepts the same values as `version`.
+</ParamField>
+
+<ParamField path="aspNetCoreRuntimeVersions" type="string" default="">
+  Additional ASP.NET Core runtime versions to install, separated by commas. Accepts the same values as `version`.
+</ParamField>
+
+<ParamField path="workloads" type="string" default="">
+  Additional .NET SDK workloads to install, separated by commas. Run `dotnet workload search` to discover available workloads.
+</ParamField>
+
+<ParamField path="tabCompletions" type="boolean" default="true">
+  Install shell tab completions for the `dotnet` CLI. Requires .NET SDK 10 or newer.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `DOTNET_ROOT` | `/usr/share/dotnet` |
+| `PATH` | `$PATH:$DOTNET_ROOT` |
+| `DOTNET_RUNNING_IN_CONTAINER` | `true` |
+| `DOTNET_USE_POLLING_FILE_WATCHER` | `true` |
+
+## VS Code extensions
+
+- `ms-dotnettools.csharp`
+
+## Notes
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

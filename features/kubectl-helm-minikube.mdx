@@ -1,0 +1,59 @@
+---
+title: "Kubectl, Helm, and Minikube"
+description: "Installs latest version of kubectl, Helm, and optionally minikube. Auto-detects latest versions and installs needed dependencies."
+---
+
+This feature installs the Kubernetes CLI (`kubectl`), the Helm package manager, and optionally Minikube for running a local single-node cluster. All tools are auto-detected and pinned to their latest stable releases unless you specify a version.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/kubectl-helm-minikube:1": {
+    "version": "latest",
+    "helm": "latest",
+    "minikube": "latest"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a Kubernetes version (`kubectl`) to install. Common values: `latest`, `none`, `1.23`, `1.22`, `1.21`.
+</ParamField>
+
+<ParamField path="helm" type="string" default="latest">
+  Select or enter a Helm version to install. Use `none` to skip Helm installation.
+</ParamField>
+
+<ParamField path="minikube" type="string" default="latest">
+  Select or enter a Minikube version to install. Use `none` to skip Minikube installation.
+</ParamField>
+
+<ParamField path="kubectlFallbackVersion" type="string" default="v1.35.1">
+  Fallback kubectl version to use when the latest stable version cannot be fetched from upstream.
+</ParamField>
+
+## Ingress and port forwarding
+
+When configuring [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) for your cluster, Kubernetes binds to a specific interface's IP rather than `localhost`. Use the Kubernetes node's IP when connecting, even with a single-node Minikube cluster.
+
+In VS Code Dev Containers you can forward `<ip>:<port>` directly via the `forwardPorts` property or the port-forwarding UI. In GitHub Codespaces, forward the port to localhost using `kubectl`:
+
+```bash
+minikube start
+minikube addons enable ingress
+# Forward to localhost in the background
+nohup kubectl port-forward --pod-running-timeout=24h -n ingress-nginx service/ingress-nginx-controller :80 &
+```
+
+<Tip>
+A `minikube-config` volume is mounted at `/home/vscode/.minikube` so your Minikube configuration persists across container rebuilds.
+</Tip>
+
+## Notes
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

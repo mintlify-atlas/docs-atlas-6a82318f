@@ -1,0 +1,41 @@
+---
+title: "Git (from source)"
+description: "Install an up-to-date version of Git, built from source as needed. Auto-detects the latest stable version and installs needed dependencies."
+---
+
+The `git` feature installs an up-to-date version of Git. When the desired version is not available through the system package manager or a PPA, it builds Git from source automatically. This is useful when you need the latest features or a specific version not yet available in distribution repositories.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/git:1": {
+    "version": "os-provided",
+    "ppa": true
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="os-provided">
+  The version of Git to install. Accepts a version number (e.g., `2.44.0`), or one of the following values:
+
+  - `os-provided` — Use the version shipped with the OS package manager (default).
+  - `latest` — Install the latest stable release, building from source if needed.
+  - `system` — Alias for `os-provided`.
+</ParamField>
+
+<ParamField path="ppa" type="boolean" default="true">
+  Install Git from the official Git PPA when available. Applies only to Ubuntu distributions. When `false`, the version from the default APT repositories is used.
+</ParamField>
+
+## Notes
+
+<Note>
+  The `git` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Alpine, Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, Alma, and RockyLinux with the `apk`, `apt`, `yum`, `dnf`, or `microdnf` package manager installed. `bash` is required to execute the install script.

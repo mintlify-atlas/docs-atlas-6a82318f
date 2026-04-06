@@ -1,0 +1,85 @@
+---
+title: "Contributing"
+description: "How to contribute bug fixes and improvements to Dev Container Features"
+---
+
+<Note>
+  This repository only accepts improvements and bug fixes for the [existing set of maintained Features](https://github.com/devcontainers/features/tree/main/src). If you want to create a new Feature, add it to a repository you control. See [Self-authoring Features](/guides/self-authoring) for guidance.
+</Note>
+
+## Contribution workflow
+
+<Steps>
+  <Step title="Fork the repository">
+    Fork [devcontainers/features](https://github.com/devcontainers/features) on GitHub, then clone your fork locally:
+
+    ```bash
+    git clone https://github.com/<your-username>/features.git
+    cd features
+    ```
+  </Step>
+
+  <Step title="Open in your editor or dev container">
+    Open the repository in your editor. The repository includes a dev container configuration, so you can open it directly in VS Code with the Dev Containers extension or in GitHub Codespaces for a pre-configured environment with all required tools.
+  </Step>
+
+  <Step title="Make your changes">
+    Each Feature lives under `src/<feature-id>/`. Edit the relevant `install.sh` and `devcontainer-feature.json` files. Keep changes focused — one bug fix or improvement per pull request makes review faster.
+  </Step>
+
+  <Step title="Test with devcontainer features test">
+    Run the test suite for the Feature you changed before opening a pull request. See [Testing Features](/contributing/testing) for full details.
+
+    ```bash
+    devcontainer features test --workspace-folder . --features <feature-id>
+    ```
+  </Step>
+
+  <Step title="Bump the version in devcontainer-feature.json">
+    Update the `version` field in `src/<feature-id>/devcontainer-feature.json` according to [semantic versioning](https://semver.org/):
+
+    - **Patch** (`1.0.x`) — bug fixes with no behavior change
+    - **Minor** (`1.x.0`) — backward-compatible improvements
+    - **Major** (`x.0.0`) — breaking changes
+
+    ```json src/<feature-id>/devcontainer-feature.json
+    {
+      "id": "go",
+      "version": "1.3.1",
+      ...
+    }
+    ```
+  </Step>
+
+  <Step title="Commit and push">
+    Commit your changes with a clear message describing what was fixed or improved, then push to your fork:
+
+    ```bash
+    git add .
+    git commit -m "fix(go): handle version resolution on AlmaLinux 9"
+    git push origin my-fix-branch
+    ```
+  </Step>
+
+  <Step title="Open a pull request">
+    Open a pull request from your fork to the `main` branch of `devcontainers/features`. The CI pipeline will run tests automatically against several base images. Address any failures before requesting review.
+  </Step>
+</Steps>
+
+<Note>
+  When contributing code to this project, you may be asked to sign a Contributor License Agreement (CLA). You can review and sign it at [opensource.microsoft.com/cla](https://opensource.microsoft.com/cla/).
+</Note>
+
+## Reporting issues
+
+Found a bug or want to request an improvement to an existing Feature? [Open an issue](https://github.com/devcontainers/features/issues/new) on GitHub. Include the Feature name, the base image you are using, and steps to reproduce the problem.
+
+## Security issues
+
+<Warning>
+  Do not report security vulnerabilities or bugs involving sensitive information in the public issue tracker. Instead, report them to the [Microsoft Security Response Center](https://msrc.microsoft.com/create-report). You can read more about the security policy in [`SECURITY.md`](https://github.com/devcontainers/spec/blob/main/SECURITY.md).
+</Warning>
+
+## Getting help
+
+Have a question or want to discuss an idea before opening an issue? Join the [dev container community Slack channel](https://aka.ms/devcontainer_community) to connect with maintainers and other contributors.

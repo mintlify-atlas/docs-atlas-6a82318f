@@ -1,0 +1,161 @@
+---
+title: "Using Features"
+description: "How to add Dev Container Features to your devcontainer.json"
+---
+
+Features are added to a dev container by including a `"features"` block in your `devcontainer.json`. Each entry in the block references a Feature by its URI and supplies any options you want to override.
+
+## The `features` property
+
+The `features` property is a JSON object where each key is a Feature reference URI and each value is an options object:
+
+```jsonc .devcontainer/devcontainer.json
+{
+  "name": "my-project",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "latest"
+    }
+  }
+}
+```
+
+If you have no options to pass, use an empty object `{}` as the value.
+
+## Feature reference URI format
+
+Every Feature published to the GitHub Container Registry follows this URI format:
+
+```
+ghcr.io/devcontainers/features/<id>:<version>
+```
+
+| Segment | Description |
+|---|---|
+| `ghcr.io/devcontainers/features` | The registry and collection path for the official devcontainers Feature set |
+| `<id>` | The Feature identifier — matches the folder name under `src/` in the repository |
+| `:<version>` | The version tag — see [Versioning](/guides/versioning) for pinning strategies |
+
+For example, the Go Feature's full reference is `ghcr.io/devcontainers/features/go:1`.
+
+## Passing options
+
+Each Feature exposes a set of named options you can configure. Pass them as key-value pairs in the options object.
+
+### Go Feature options
+
+The `go` Feature (`ghcr.io/devcontainers/features/go`) supports these options:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `version` | string | `"latest"` | Go version to install (e.g. `"1.24"`, `"1.23"`) |
+| `golangciLintVersion` | string | `"latest"` | Version of golangci-lint to install |
+
+```jsonc
+"ghcr.io/devcontainers/features/go:1": {
+  "version": "1.23",
+  "golangciLintVersion": "latest"
+}
+```
+
+### Python Feature options
+
+The `python` Feature (`ghcr.io/devcontainers/features/python`) supports these options:
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `version` | string | `"os-provided"` | Python version to install (e.g. `"3.12"`, `"3.11"`) |
+| `installTools` | boolean | `true` | Install common Python tools (flake8, black, mypy, pytest, etc.) |
+| `installJupyterlab` | boolean | `false` | Install JupyterLab |
+
+```jsonc
+"ghcr.io/devcontainers/features/python:1": {
+  "version": "3.12",
+  "installTools": true,
+  "installJupyterlab": false
+}
+```
+
+## Complete example
+
+The following `devcontainer.json` adds both Go and Python to a base Ubuntu image:
+
+<Tabs>
+  <Tab title="Ubuntu">
+    ```jsonc .devcontainer/devcontainer.json
+    {
+      "name": "my-project",
+      "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+      "features": {
+        "ghcr.io/devcontainers/features/go:1": {
+          "version": "1.23",
+          "golangciLintVersion": "latest"
+        },
+        "ghcr.io/devcontainers/features/python:1": {
+          "version": "3.12",
+          "installTools": true,
+          "installJupyterlab": false
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Debian">
+    ```jsonc .devcontainer/devcontainer.json
+    {
+      "name": "my-project",
+      "image": "mcr.microsoft.com/devcontainers/base:debian",
+      "features": {
+        "ghcr.io/devcontainers/features/go:1": {
+          "version": "1.23",
+          "golangciLintVersion": "latest"
+        },
+        "ghcr.io/devcontainers/features/python:1": {
+          "version": "3.12",
+          "installTools": true,
+          "installJupyterlab": false
+        }
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="devcontainers base">
+    ```jsonc .devcontainer/devcontainer.json
+    {
+      "name": "my-project",
+      "image": "mcr.microsoft.com/devcontainers/base:jammy",
+      "features": {
+        "ghcr.io/devcontainers/features/go:1": {
+          "version": "1.23",
+          "golangciLintVersion": "latest"
+        },
+        "ghcr.io/devcontainers/features/python:1": {
+          "version": "3.12",
+          "installTools": true,
+          "installJupyterlab": false
+        }
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## What happens when a Feature is added
+
+When a supporting tool builds your dev container with Features, it:
+
+1. **Runs `install.sh`** inside the container for each requested Feature. The script receives your option values as environment variables and performs all installation steps.
+2. **Sets environment variables** declared in the Feature's `containerEnv`. For example, the Go Feature sets `GOROOT`, `GOPATH`, and prepends Go binaries to `PATH` — these are available in every terminal session and process inside the container.
+3. **Installs VS Code extensions** listed in the Feature's `customizations.vscode.extensions`. Adding the Go Feature automatically installs the `golang.Go` extension; adding the Python Feature installs `ms-python.python` and `ms-python.vscode-pylance`.
+4. **Applies VS Code settings** from each Feature's `customizations.vscode.settings`. Extensions and settings from all Features are merged before being applied.
+
+## Supported environments
+
+A [tool that supports the dev container specification](https://containers.dev/supporting) is required to build and run a dev container with Features. The most widely used supporting tools are:
+
+- **VS Code Dev Containers** — the [Dev Containers extension](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) for Visual Studio Code builds and connects to dev containers locally using Docker.
+- **GitHub Codespaces** — cloud-hosted dev containers backed by the same specification. Add Features to `devcontainer.json` in your repository and they are applied when creating a Codespace.
+- **devcontainer CLI** — the [reference CLI implementation](https://github.com/devcontainers/cli) for building and testing dev containers from the command line.
+
+For the full list of supporting tools, see [containers.dev/supporting](https://containers.dev/supporting).

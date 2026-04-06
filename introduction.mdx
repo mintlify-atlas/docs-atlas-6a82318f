@@ -1,0 +1,83 @@
+---
+title: "Dev Container Features"
+description: "A curated collection of reusable Dev Container Features that instantly add languages, tools, and CLIs to any development container."
+---
+
+Dev Container Features are self-contained units of installation code and configuration that install atop any base container image. Missing Go, Node.js, or Terraform in your container? Add the relevant Feature to your `devcontainer.json` — no Dockerfile editing required.
+
+These Features are maintained by the Dev Container spec maintainers and distributed via the GitHub Container Registry at `ghcr.io/devcontainers/features`.
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Add your first Feature to a dev container in under 5 minutes
+  </Card>
+  <Card title="How Features Work" icon="gear" href="/how-features-work">
+    Understand the Feature lifecycle, manifest format, and installation model
+  </Card>
+  <Card title="Features Reference" icon="book" href="/features/go">
+    Browse all 28 available Features with full option documentation
+  </Card>
+  <Card title="Combining Features" icon="layer-group" href="/guides/combining-features">
+    Compose multiple Features together in a single devcontainer.json
+  </Card>
+</CardGroup>
+
+## What are Dev Container Features?
+
+A Feature is a folder containing:
+- A `devcontainer-feature.json` manifest defining the Feature ID, version, options, and VS Code customizations
+- An `install.sh` script that runs inside the container to install the tool
+
+When a supporting tool (like VS Code Dev Containers or GitHub Codespaces) builds your dev container, it runs each Feature's installation script in sequence, resulting in a fully-configured environment.
+
+```jsonc devcontainer.json
+{
+  "name": "my-project",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "dockerDashComposeVersion": "v2"
+    }
+  }
+}
+```
+
+## Available Features
+
+<CardGroup cols={3}>
+  <Card title="Languages" icon="code" href="/features/go">
+    Go, Python, Node.js, Java, .NET, Rust, Ruby, PHP
+  </Card>
+  <Card title="Containers & Kubernetes" icon="docker" href="/features/docker-in-docker">
+    Docker-in-Docker, Docker-outside-of-Docker, Kubectl, Helm, Minikube
+  </Card>
+  <Card title="Cloud & DevOps" icon="cloud" href="/features/terraform">
+    Terraform, AWS CLI, Azure CLI, GitHub CLI
+  </Card>
+  <Card title="Utilities & Tools" icon="wrench" href="/features/common-utils">
+    Common Utils, Git, Git LFS, SSHD, Nix, PowerShell, Hugo, Desktop Lite
+  </Card>
+  <Card title="Data Science & ML" icon="chart-line" href="/features/anaconda">
+    Anaconda, Conda, NVIDIA CUDA, Oryx
+  </Card>
+  <Card title="Self-Authoring" icon="pen" href="/guides/self-authoring">
+    Create and publish your own Features
+  </Card>
+</CardGroup>
+
+## How to reference a Feature
+
+All Features in this repository are referenced by their `ghcr.io` URI with a version tag:
+
+```jsonc
+"features": {
+    "ghcr.io/devcontainers/features/node:1": {
+        "version": "lts"
+    }
+}
+```
+
+See [versioning](/guides/versioning) for how to pin to major, minor, or patch versions.

@@ -1,0 +1,38 @@
+---
+title: "Oryx"
+description: "Installs the oryx CLI."
+---
+
+This feature installs the [Oryx](https://github.com/microsoft/Oryx) CLI — Microsoft's automatic build system that detects and builds source code for multiple language runtimes. Oryx is placed at `/usr/local/oryx` and added to the `PATH`, with dynamic SDK installation enabled so it can download and use additional SDKs at runtime.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/oryx:2": {}
+}
+```
+
+This feature has no configurable options. All behavior is controlled through the environment variables listed below.
+
+## Environment variables
+
+| Variable | Value | Description |
+|---|---|---|
+| `ORYX_SDK_STORAGE_BASE_URL` | `https://oryx-cdn.microsoft.io` | Base URL for the Oryx SDK storage CDN |
+| `ENABLE_DYNAMIC_INSTALL` | `true` | Allows Oryx to download and install SDKs dynamically at build time |
+| `DYNAMIC_INSTALL_ROOT_DIR` | `/opt` | Root directory where dynamically installed SDKs are placed |
+| `ORYX_PREFER_USER_INSTALLED_SDKS` | `true` | Prefers SDKs already installed by the user over those installed by Oryx |
+| `ORYX_DIR` | `/usr/local/oryx` | Installation directory for the Oryx CLI |
+| `DEBIAN_FLAVOR` | `bookworm` | Debian flavor used when resolving package compatibility |
+| `PATH` | `/usr/local/oryx:${PATH}` | Oryx CLI directory prepended to the PATH |
+
+## Notes
+
+<Warning>
+Oryx does not support Debian "jammy" (Ubuntu 22.04). Check the [supported platform versions](https://github.com/microsoft/Oryx/blob/main/doc/supportedPlatformVersions.md) in the Oryx repository before using this feature with a non-Debian-bookworm base image.
+</Warning>
+
+<Note>
+`bash` is required to execute the install script.
+</Note>

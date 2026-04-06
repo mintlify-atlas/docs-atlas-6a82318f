@@ -1,0 +1,59 @@
+---
+title: "Conda"
+description: "A cross-platform, language-agnostic binary package manager."
+---
+
+This feature installs [Miniconda](https://docs.conda.io/en/latest/miniconda.html), providing the `conda` package manager without the full Anaconda distribution. Conda is placed at `/opt/conda` and added to the `PATH`, keeping the image lean while still enabling environment and package management for Python, R, and other languages.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/conda:1": {
+    "version": "latest",
+    "addCondaForge": false
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a conda version to install. Common values: `latest`, `4.12.0`, `4.11.0`.
+</ParamField>
+
+<ParamField path="addCondaForge" type="boolean" default="false">
+  Add the [conda-forge](https://conda-forge.org/) community channel to the conda configuration.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `CONDA_DIR` | `/opt/conda` |
+| `CONDA_SCRIPT` | `/opt/conda/etc/profile.d/conda.sh` |
+| `PATH` | `/opt/conda/bin:${PATH}` |
+
+## Using conda
+
+Install packages from the default Anaconda channel or from any configured channel:
+
+```bash
+conda install numpy pandas scikit-learn
+```
+
+To install a specific Python version:
+
+```bash
+conda install python=3.7
+```
+
+To manage channels, see the [conda channel configuration docs](https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/channels.html).
+
+## Anaconda repository licensing
+
+Access to the Anaconda repository is covered by the [Anaconda Terms of Service](https://legal.anaconda.com/policies/en/?name=terms-of-service), which may require some organizations to obtain a commercial license. However, when used with **GitHub Codespaces** or **GitHub Actions**, all users are permitted to use the Anaconda repository, including organizations that would otherwise require a paid license for commercial activities.
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

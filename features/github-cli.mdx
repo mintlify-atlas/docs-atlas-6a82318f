@@ -1,0 +1,44 @@
+---
+title: "GitHub CLI"
+description: "Installs the GitHub CLI. Auto-detects latest version and installs needed dependencies."
+---
+
+This feature installs the GitHub CLI (`gh`) and its required dependencies. The CLI is installed directly from the GitHub releases page by default. You can also install additional `gh` extensions at provisioning time.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/github-cli:1": {
+    "version": "latest"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select a version of the GitHub CLI to install. Use `latest` to always install the newest release, or `none` to skip installation.
+</ParamField>
+
+<ParamField path="installDirectlyFromGitHubRelease" type="boolean" default="true">
+  Install the GitHub CLI directly from the GitHub releases page rather than a package manager repository.
+</ParamField>
+
+<ParamField path="extensions" type="string" default="">
+  Comma-separated list of GitHub CLI extensions to install at provisioning time (e.g. `dlvhdr/gh-dash,github/gh-copilot`).
+</ParamField>
+
+## Notes
+
+<Tip>
+When using `gh api -f`, note that it does not support object values. Use multiple `-f` flags with hierarchical keys and string values instead.
+</Tip>
+
+<Tip>
+When using GitHub Actions `actions/upload-artifact` or `actions/download-artifact`, use v4 or later.
+</Tip>
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager. `bash` is required to execute the install script.
+</Note>

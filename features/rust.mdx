@@ -1,0 +1,71 @@
+---
+title: "Rust"
+description: "Installs Rust, common Rust utilities, and their required dependencies"
+---
+
+The Rust feature installs Rust via rustup, along with common utilities such as `rust-analyzer`, `rustfmt`, and `clippy`. You can choose a specific Rust version, rustup profile, additional compilation targets, and toolchain components.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "latest",
+      "profile": "minimal"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a version of Rust to install. Accepts `latest`, `none`, or a specific version such as `1.87` or `1.80`.
+</ParamField>
+
+<ParamField path="profile" type="string" default="minimal">
+  Select a rustup install profile. Accepts `minimal`, `default`, or `complete`.
+</ParamField>
+
+<ParamField path="targets" type="string" default="">
+  Optional comma-separated list of additional Rust targets to install. For example: `aarch64-unknown-linux-gnu,armv7-unknown-linux-gnueabihf`.
+</ParamField>
+
+<ParamField path="components" type="string" default="rust-analyzer,rust-src,rustfmt,clippy">
+  Optional comma-separated list of Rust toolchain components to install. For example: `rust-analyzer,rust-src,rustfmt,clippy`.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `CARGO_HOME` | `/usr/local/cargo` |
+| `RUSTUP_HOME` | `/usr/local/rustup` |
+| `PATH` | `/usr/local/cargo/bin:${PATH}` |
+
+## VS Code extensions
+
+- `vadimcn.vscode-lldb`
+- `rust-lang.rust-analyzer`
+- `tamasfe.even-better-toml`
+
+## Notes
+
+This feature adds `SYS_PTRACE` capability and sets `seccomp=unconfined` to support native debuggers such as `lldb` and `gdb` for Rust debugging.
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/rust:1": {}
+  },
+  "capAdd": ["SYS_PTRACE"],
+  "securityOpt": ["seccomp=unconfined"]
+}
+```
+
+<Warning>
+  Alpine Linux is not supported because the `rustup-init` binary requires glibc, which Alpine replaces with musl libc.
+</Warning>
+
+This feature works on recent versions of Debian/Ubuntu, Red Hat Enterprise Linux, Fedora, Alma, Rocky Linux, and Mariner distributions with the `apt`, `yum`, `dnf`, `microdnf`, or `tdnf` package manager installed. `bash` is required to execute the install script.

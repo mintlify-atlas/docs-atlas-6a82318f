@@ -1,0 +1,113 @@
+---
+title: "SSH server"
+description: "Adds an SSH server into a container so that you can use an external terminal, sftp, or SSHFS to interact with it."
+---
+
+The `sshd` feature installs and starts an OpenSSH server inside the dev container. This lets you connect with any SSH-capable client, transfer files via SFTP, or mount the container filesystem over SSHFS — all without requiring a dedicated IDE connection.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/sshd:1": {
+    "gatewayPorts": "no"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Currently unused. Reserved for future use.
+</ParamField>
+
+<ParamField path="gatewayPorts" type="string" default="no">
+  Controls whether other hosts on the same network can connect to forwarded ports. Accepted values:
+
+  - `no` — Only the local machine can connect to forwarded ports (default).
+  - `yes` — Any host in the network can connect.
+  - `clientspecified` — The connecting client decides which addresses to bind.
+</ParamField>
+
+## Connecting to the container
+
+<Steps>
+  <Step title="Set a password">
+    The first time you start the container, set a password for your user. If running as a non-root user with `sudo`:
+
+    ```bash
+    sudo passwd $(whoami)
+    ```
+
+    Or as root:
+
+    ```bash
+    passwd
+    ```
+  </Step>
+
+  <Step title="Forward the SSH port">
+    Forward port `2222` (the default SSH port) to your local machine. Add it to `devcontainer.json`:
+
+    ```jsonc devcontainer.json
+    "forwardPorts": [2222]
+    ```
+
+    Or use the **Ports** view in VS Code (F1 → "Ports: Focus on Ports View").
+  </Step>
+
+  <Step title="Connect with SSH">
+    Use a local terminal to connect with the password you set:
+
+    ```bash
+    ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o GlobalKnownHostsFile=/dev/null vscode@localhost
+    ```
+
+    Replace `vscode` with your actual container username. The `-o` flags suppress known-hosts warnings when connecting to different containers.
+  </Step>
+</Steps>
+
+### Using SSHFS
+
+[SSHFS](https://en.wikipedia.org/wiki/SSHFS) lets you mount the container filesystem on your local machine using only the SSH connection.
+
+**Install an SSHFS client:**
+
+- **Windows** — Install [WinFsp](https://github.com/billziss-gh/winfsp/releases) and [SSHFS-Win](https://github.com/billziss-gh/sshfs-win/releases).
+- **macOS** — `brew install macfuse gromgit/fuse/sshfs-mac`
+- **Linux** — `sudo apt-get install sshfs`
+
+**Mount on macOS / Linux:**
+
+```bash
+mkdir -p ~/sshfs/devcontainer
+sshfs "vscode@localhost:/workspaces" "$HOME/sshfs/devcontainer" \
+  -p 2222 \
+  -o follow_symlinks \
+  -o StrictHostKeyChecking=no \
+  -o UserKnownHostsFile=/dev/null \
+  -o GlobalKnownHostsFile=/dev/null \
+  -C
+```
+
+**Mount on Windows** (Run dialog, Win+R):
+
+```
+\\sshfs.r\vscode@localhost!2222\workspaces
+```
+
+Replace `vscode` with your container username and `2222` with the forwarded local port.
+
+## Notes
+
+<Note>
+  The SSH server is started via the feature's entrypoint script (`/usr/local/share/ssh-init.sh`) each time the container starts.
+</Note>
+
+<Note>
+  The `sshd` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

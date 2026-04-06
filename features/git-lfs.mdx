@@ -1,0 +1,46 @@
+---
+title: "Git Large File Support (LFS)"
+description: "Installs Git Large File Support (Git LFS) along with needed dependencies. Useful for base Dockerfiles that often are missing required install dependencies like git and curl."
+---
+
+The `git-lfs` feature installs [Git LFS](https://git-lfs.com/), which replaces large files (audio, video, datasets, graphics) with lightweight text pointers in the repository while storing the actual file contents on a remote server. It also ensures that required dependencies such as `git` and `curl` are present.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/git-lfs:1": {
+    "version": "latest",
+    "autoPull": true,
+    "installDirectlyFromGitHubRelease": false
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  The version of Git LFS to install. Use `latest` to install the most recent release, or specify a version number (e.g., `3.5.1`). Set to `none` to skip installation.
+</ParamField>
+
+<ParamField path="autoPull" type="boolean" default="true">
+  Automatically pull LFS files when the container is created (via `postCreateCommand`). When set to `false`, you can pull LFS assets manually by running `git lfs pull` inside the container.
+</ParamField>
+
+<ParamField path="installDirectlyFromGitHubRelease" type="boolean" default="false">
+  Install `git-lfs` directly from GitHub releases instead of using the system package manager feeds.
+</ParamField>
+
+## Notes
+
+<Tip>
+  When `autoPull` is `true`, the feature registers a `postCreateCommand` that runs `/usr/local/share/pull-git-lfs-artifacts.sh` to fetch LFS objects after the container is built.
+</Tip>
+
+<Note>
+  The `git-lfs` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

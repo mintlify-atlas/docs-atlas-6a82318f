@@ -1,0 +1,55 @@
+---
+title: "PowerShell"
+description: "Installs PowerShell along with needed dependencies. Useful for base Dockerfiles that often are missing required install dependencies like gpg."
+---
+
+The `powershell` feature installs [PowerShell](https://learn.microsoft.com/en-us/powershell/) (pwsh) and its dependencies. It also installs the PowerShell VS Code extension and optionally sets up a PowerShell profile and additional modules.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/powershell:2": {
+    "version": "latest",
+    "modules": "",
+    "powershellProfileURL": ""
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  The version of PowerShell to install. Accepted values:
+
+  - `latest` — Most recent stable release (default).
+  - `lts` — Latest long-term support release.
+  - `preview` — Latest preview release.
+  - `stable` — Alias for `latest`.
+  - `none` — Skip installation.
+  - A specific version number such as `7.5` or `7.4`.
+</ParamField>
+
+<ParamField path="modules" type="string" default="">
+  Optional comma-separated list of PowerShell modules to install. To pin a module version, use `==` syntax. For example: `Az.Resources==2.5.0,Pester`.
+</ParamField>
+
+<ParamField path="powershellProfileURL" type="string" default="">
+  Optional publicly accessible URL to download a PowerShell profile file. The file is fetched and placed as the user's PowerShell profile during setup.
+</ParamField>
+
+## VS Code extensions
+
+The following extension is automatically installed when this feature is added to a dev container:
+
+- [`ms-vscode.powershell`](https://marketplace.visualstudio.com/items?itemName=ms-vscode.powershell) — PowerShell language support, debugging, and IntelliSense.
+
+## Notes
+
+<Note>
+  The `powershell` feature installs after `common-utils` when both are present in the same dev container configuration.
+</Note>
+
+### OS support
+
+This feature works on recent versions of Debian/Ubuntu-based distributions with the `apt` package manager installed. `bash` is required to execute the install script.

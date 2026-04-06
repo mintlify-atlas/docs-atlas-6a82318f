@@ -1,0 +1,101 @@
+---
+title: "Docker (docker-outside-of-docker)"
+description: "Re-use the host docker socket, adding the Docker CLI to a container. Feature invokes a script to enable using a forwarded Docker socket within a container to run Docker commands."
+---
+
+The docker-outside-of-docker feature forwards the host's Docker socket into the dev container and installs the Docker CLI, letting you run `docker` commands that actually execute on the **host** Docker daemon. This avoids the overhead of a nested daemon and shares the host's image cache.
+
+<Note>
+This feature was previously published as `docker-from-docker`. The legacy ID is still recognized for backward compatibility.
+</Note>
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+    "version": "latest",
+    "moby": true,
+    "dockerDashComposeVersion": "latest"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter a Docker/Moby CLI version. Availability can vary by OS version. Common values: `latest`, `none`, `20.10`.
+</ParamField>
+
+<ParamField path="moby" type="boolean" default="true">
+  Install the OSS Moby build instead of Docker CE.
+</ParamField>
+
+<ParamField path="mobyBuildxVersion" type="string" default="latest">
+  Install a specific version of moby-buildx when using Moby.
+</ParamField>
+
+<ParamField path="dockerDashComposeVersion" type="string" default="latest">
+  Compose version to use for docker-compose. Accepted values: `latest`, `v1`, `v2`, `none`.
+</ParamField>
+
+<ParamField path="installDockerBuildx" type="boolean" default="true">
+  Install Docker Buildx.
+</ParamField>
+
+<ParamField path="installDockerComposeSwitch" type="boolean" default="false">
+  Install Compose Switch, a replacement for the Compose V1 `docker-compose` (Python) executable. Translates commands to Compose V2 `docker compose`.
+</ParamField>
+
+<ParamField path="socketPath" type="string" default="/var/run/docker-host.sock">
+  Path where the Docker socket is mounted inside the container. For rootless Docker, override the mount in `devcontainer.json` to map your host socket to this path.
+</ParamField>
+
+## VS Code extensions
+
+| Extension | Description |
+|---|---|
+| `ms-azuretools.vscode-containers` | Docker extension for building and managing containers from VS Code |
+
+## Rootless Docker support
+
+By default the feature binds `/var/run/docker.sock` on the host to `/var/run/docker-host.sock` inside the container. For rootless Docker installations the socket is typically at `/run/user/$UID/docker.sock`. Override the mount in `devcontainer.json`:
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+  },
+  "mounts": [
+    {
+      "source": "/run/user/1000/docker.sock",
+      "target": "/var/run/docker-host.sock",
+      "type": "bind"
+    }
+  ]
+}
+```
+
+Replace `1000` with your actual user ID (`id -u`).
+
+## Bind mounts from the workspace folder
+
+Because Docker commands run on the host daemon, bind mount paths must be **host** paths, not container paths. Use the `LOCAL_WORKSPACE_FOLDER` environment variable to pass the host path through:
+
+```jsonc devcontainer.json
+"remoteEnv": { "LOCAL_WORKSPACE_FOLDER": "${localWorkspaceFolder}" }
+```
+
+```bash
+docker run -it --rm -v ${LOCAL_WORKSPACE_FOLDER}:/workspace debian bash
+```
+
+<Warning>
+This feature does not support bind mounting folders outside the workspace folder. If you need that capability, consider using the [Docker-in-Docker](/features/docker-in-docker) feature instead.
+</Warning>
+
+## Notes
+
+<Note>
+The host and the container must be running on the same chip architecture. You cannot use this feature with an emulated image on a different architecture.
+</Note>

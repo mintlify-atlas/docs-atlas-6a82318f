@@ -1,0 +1,177 @@
+---
+title: "Self-authoring Features"
+description: "How to create, test, and publish your own Dev Container Features"
+---
+
+Anyone can create their own Dev Container Features and distribute them via the GitHub Container Registry. You do not need to contribute to the official `devcontainers/features` repository — your Features live in a repository you control.
+
+<Steps>
+  <Step title="Create a repo from the starter template">
+    The [`devcontainers/feature-starter`](https://github.com/devcontainers/feature-starter) repository is a GitHub template with the scaffolding, GitHub Actions workflows, and documentation needed to author and publish Features.
+
+    Click **Use this template** on the repository page, or use the GitHub CLI:
+
+    ```bash
+    gh repo create my-features \
+      --template devcontainers/feature-starter \
+      --public \
+      --clone
+    ```
+
+    The template includes:
+    - An example Feature with `devcontainer-feature.json` and `install.sh`
+    - A publish workflow (`.github/workflows/release.yaml`) using the `devcontainers/action` GitHub Action
+    - A test workflow (`.github/workflows/test.yaml`)
+  </Step>
+
+  <Step title="Author your Feature">
+    Each Feature lives in its own subfolder under `src/`. The folder name becomes the Feature's ID. At minimum, each Feature requires two files:
+
+    ```
+    src/
+    └── my-tool/
+        ├── devcontainer-feature.json
+        └── install.sh
+    ```
+
+    ### Minimal `devcontainer-feature.json`
+
+    ```json src/my-tool/devcontainer-feature.json
+    {
+      "id": "my-tool",
+      "version": "1.0.0",
+      "name": "My Tool",
+      "description": "Installs my-tool and its dependencies.",
+      "options": {
+        "version": {
+          "type": "string",
+          "default": "latest",
+          "description": "Version of my-tool to install"
+        }
+      }
+    }
+    ```
+
+    | Field | Required | Description |
+    |---|---|---|
+    | `id` | Yes | Unique identifier — must match the folder name |
+    | `version` | Yes | Semantic version of the Feature package itself |
+    | `name` | Yes | Human-readable display name |
+    | `description` | No | Short description shown in tooling UIs |
+    | `options` | No | User-configurable installation options |
+
+    ### Minimal `install.sh`
+
+    The `install.sh` script runs inside the container as root. Option values are injected as environment variables — the option name is uppercased (e.g. the `version` option becomes `$VERSION`).
+
+    ```bash src/my-tool/install.sh
+    #!/bin/bash
+    set -e
+
+    VERSION="${VERSION:-"latest"}"
+
+    echo "Installing my-tool version: ${VERSION}"
+
+    # Resolve latest if needed
+    if [ "${VERSION}" = "latest" ]; then
+      VERSION=$(curl -sSL https://api.github.com/repos/example/my-tool/releases/latest \
+        | grep '"tag_name"' | sed 's/.*"tag_name": "\(.*\)".*/\1/')
+    fi
+
+    # Download and install
+    curl -sSL "https://example.com/my-tool/${VERSION}/install.sh" | bash
+
+    echo "Done."
+    ```
+
+    <Tip>
+      Start the script with `set -e` so it exits immediately on any error. This prevents partially installed tools from being silently ignored during container builds.
+    </Tip>
+  </Step>
+
+  <Step title="Test your Feature">
+    Use the `devcontainer features test` command from the [devcontainer CLI](https://github.com/devcontainers/cli) to run your test scripts locally before publishing.
+
+    Create a test script at `test/my-tool/test.sh`:
+
+    ```bash test/my-tool/test.sh
+    #!/bin/bash
+    set -e
+
+    # Source the test library
+    source dev-container-features-test-lib
+
+    # Verify the tool is on PATH
+    check "my-tool version" my-tool --version
+
+    reportResults
+    ```
+
+    Run the tests:
+
+    ```bash
+    devcontainer features test \
+      --features my-tool \
+      --base-image mcr.microsoft.com/devcontainers/base:ubuntu \
+      --project-folder .
+    ```
+
+    The CLI builds a temporary container with your Feature applied and executes `test.sh` inside it. Tests pass when every `check` call exits successfully.
+  </Step>
+
+  <Step title="Publish to GitHub Container Registry">
+    The `devcontainers/action` GitHub Action handles OCI packaging and publishing. The starter template already includes the release workflow — push a tag to trigger it.
+
+    ```bash
+    git tag v1.0.0
+    git push origin v1.0.0
+    ```
+
+    The action packages each Feature under `src/` and pushes them to:
+
+    ```
+    ghcr.io/<your-github-username>/<repo-name>/<feature-id>:<version>
+    ```
+
+    For example, if your GitHub username is `myorg` and your repo is `my-features`, the Feature is available at:
+
+    ```
+    ghcr.io/myorg/my-features/my-tool:1
+    ```
+
+    Reference it in any `devcontainer.json`:
+
+    ```jsonc
+    "features": {
+      "ghcr.io/myorg/my-features/my-tool:1": {
+        "version": "latest"
+      }
+    }
+    ```
+
+    <Note>
+      The repository must be public, or the container image must be made public in your package settings, for other users to reference your Feature without authentication.
+    </Note>
+  </Step>
+
+  <Step title="Share with the community">
+    Once your Feature is published, you can add it to the [community index at containers.dev/features](https://containers.dev/features). The index makes your Feature discoverable to other developers and to tooling that surfaces suggested Features.
+
+    To add your Feature to the index, follow the instructions in the [feature-starter README](https://github.com/devcontainers/feature-starter#adding-features-to-the-index). The process involves submitting a pull request to the [devcontainers/devcontainers.github.io](https://github.com/devcontainers/devcontainers.github.io) repository with a reference to your Feature collection.
+  </Step>
+</Steps>
+
+## Feature structure reference
+
+A complete Feature folder can include additional optional files:
+
+```
+src/
+└── my-tool/
+    ├── devcontainer-feature.json   # Required — manifest
+    ├── install.sh                  # Required — installation script
+    ├── README.md                   # Optional — shown on containers.dev
+    └── NOTES.md                    # Optional — additional implementation notes
+```
+
+The `README.md` is displayed on the [containers.dev/features](https://containers.dev/features) index page for your Feature, so it is worth including usage examples and a full option table.

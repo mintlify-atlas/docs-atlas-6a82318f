@@ -1,0 +1,139 @@
+{
+  "projectType": "infrastructure",
+  "projectName": "Dev Container Features",
+  "projectDescription": "A curated collection of reusable Dev Container Features that instantly add languages, tools, and CLIs to any development container.",
+  "theme": "aspen",
+  "primaryColor": "#0490ef",
+  "lightColor": "#0c5c8c",
+  "darkColor": "#1c1d1e",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "how-features-work"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/using-features",
+              "guides/versioning",
+              "guides/combining-features",
+              "guides/self-authoring"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "contributing/overview",
+              "contributing/testing"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Features Reference",
+        "groups": [
+          {
+            "group": "Languages",
+            "pages": [
+              "features/go",
+              "features/python",
+              "features/node",
+              "features/java",
+              "features/dotnet",
+              "features/rust",
+              "features/ruby",
+              "features/php"
+            ]
+          },
+          {
+            "group": "Containers & Kubernetes",
+            "pages": [
+              "features/docker-in-docker",
+              "features/docker-outside-of-docker",
+              "features/kubectl-helm-minikube"
+            ]
+          },
+          {
+            "group": "Cloud & DevOps",
+            "pages": [
+              "features/terraform",
+              "features/aws-cli",
+              "features/azure-cli",
+              "features/github-cli"
+            ]
+          },
+          {
+            "group": "Utilities & Tools",
+            "pages": [
+              "features/common-utils",
+              "features/git",
+              "features/git-lfs",
+              "features/sshd",
+              "features/nix",
+              "features/powershell",
+              "features/hugo",
+              "features/desktop-lite"
+            ]
+          },
+          {
+            "group": "Data Science & ML",
+            "pages": [
+              "features/python",
+              "features/anaconda",
+              "features/conda",
+              "features/nvidia-cuda"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "28 pre-built features covering languages, containers, cloud CLIs, and developer utilities",
+    "Each feature is self-contained with versioned installation scripts and a devcontainer-feature.json manifest",
+    "Semantic versioning support — pin to major, minor, or patch versions",
+    "VS Code extension and settings customizations bundled with each feature",
+    "Composable: combine multiple features in a single devcontainer.json",
+    "Distributed via GitHub Container Registry (ghcr.io)",
+    "Official features maintained by Dev Container spec maintainers",
+    "CI-tested using the devcontainer CLI test framework"
+  ],
+  "publicApiSurface": [
+    "ghcr.io/devcontainers/features/go",
+    "ghcr.io/devcontainers/features/python",
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/devcontainers/features/java",
+    "ghcr.io/devcontainers/features/dotnet",
+    "ghcr.io/devcontainers/features/rust",
+    "ghcr.io/devcontainers/features/ruby",
+    "ghcr.io/devcontainers/features/php",
+    "ghcr.io/devcontainers/features/docker-in-docker",
+    "ghcr.io/devcontainers/features/docker-outside-of-docker",
+    "ghcr.io/devcontainers/features/kubectl-helm-minikube",
+    "ghcr.io/devcontainers/features/terraform",
+    "ghcr.io/devcontainers/features/aws-cli",
+    "ghcr.io/devcontainers/features/azure-cli",
+    "ghcr.io/devcontainers/features/github-cli",
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/devcontainers/features/git",
+    "ghcr.io/devcontainers/features/git-lfs",
+    "ghcr.io/devcontainers/features/sshd",
+    "ghcr.io/devcontainers/features/nix",
+    "ghcr.io/devcontainers/features/powershell",
+    "ghcr.io/devcontainers/features/hugo",
+    "ghcr.io/devcontainers/features/desktop-lite",
+    "ghcr.io/devcontainers/features/anaconda",
+    "ghcr.io/devcontainers/features/conda",
+    "ghcr.io/devcontainers/features/nvidia-cuda",
+    "ghcr.io/devcontainers/features/oryx",
+    "ghcr.io/devcontainers/features/copilot-cli"
+  ]
+}

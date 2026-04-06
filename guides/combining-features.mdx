@@ -1,0 +1,155 @@
+---
+title: "Combining Features"
+description: "How to compose multiple Features in a single devcontainer.json"
+---
+
+Multiple Features can coexist in a single `devcontainer.json`. You add them all to the same `"features"` object, and the supporting tool installs each one in turn. Environment variables, VS Code extensions, and settings contributed by each Feature are merged automatically.
+
+## Basic multi-Feature example
+
+The following configuration combines Go, Python, Docker-in-Docker, and the GitHub CLI into one dev container:
+
+```jsonc .devcontainer/devcontainer.json
+{
+  "name": "full-stack",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "username": "automatic"
+    },
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12",
+      "installTools": true
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {
+      "moby": true,
+      "dockerDashComposeVersion": "v2"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  }
+}
+```
+
+<Note>
+  `common-utils` is a frequently used base dependency. It installs Zsh, Oh My Zsh!, sets up a non-root user, and configures other shell conveniences. Many other Features declare `common-utils` in their `installsAfter` list, so including it ensures a consistent shell environment before language tools are layered on top.
+</Note>
+
+## Install ordering with `installsAfter`
+
+By default, when multiple Features have no ordering constraints, the supporting tool may install them in any order or in parallel. To guarantee that one Feature installs before another, Features declare an `installsAfter` list in their manifests.
+
+For example, the Go Feature's manifest includes:
+
+```json
+"installsAfter": [
+  "ghcr.io/devcontainers/features/common-utils"
+]
+```
+
+This tells the supporting tool: if `common-utils` is also present in the `devcontainer.json`, install it first, then install `go`. The same pattern applies to Python, Node, Docker-in-Docker, Rust, Terraform, and most other Features in this collection — they all declare `common-utils` as an `installsAfter` dependency.
+
+<Note>
+  `installsAfter` is an ordering hint, not an implicit dependency pull. If `common-utils` is not in your `devcontainer.json`, the ordering hint is ignored — the dependency is not installed automatically.
+</Note>
+
+## Use-case examples
+
+<Tabs>
+  <Tab title="Frontend dev">
+    Node.js with Docker for running local services and the GitHub CLI for pull request workflows:
+
+    ```jsonc .devcontainer/devcontainer.json
+    {
+      "name": "frontend",
+      "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+      "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+          "installZsh": true,
+          "configureZshAsDefaultShell": true,
+          "username": "automatic"
+        },
+        "ghcr.io/devcontainers/features/node:1": {
+          "version": "lts",
+          "nodeGypDependencies": true
+        },
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {
+          "moby": true,
+          "dockerDashComposeVersion": "v2"
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="Backend dev">
+    Go with Docker for container builds and GitHub CLI for repository operations:
+
+    ```jsonc .devcontainer/devcontainer.json
+    {
+      "name": "backend",
+      "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+      "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+          "installZsh": true,
+          "configureZshAsDefaultShell": true,
+          "username": "automatic"
+        },
+        "ghcr.io/devcontainers/features/go:1": {
+          "version": "latest",
+          "golangciLintVersion": "latest"
+        },
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {
+          "moby": true,
+          "dockerDashComposeVersion": "v2"
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+      }
+    }
+    ```
+  </Tab>
+  <Tab title="DevOps">
+    Terraform and the cloud CLIs for infrastructure-as-code workflows:
+
+    ```jsonc .devcontainer/devcontainer.json
+    {
+      "name": "devops",
+      "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+      "features": {
+        "ghcr.io/devcontainers/features/common-utils:2": {
+          "installZsh": true,
+          "configureZshAsDefaultShell": true,
+          "username": "automatic"
+        },
+        "ghcr.io/devcontainers/features/terraform:1": {
+          "version": "latest",
+          "tflint": "latest",
+          "terragrunt": "latest"
+        },
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {
+          "moby": true,
+          "dockerDashComposeVersion": "v2"
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/devcontainers/features/aws-cli:1": {}
+      }
+    }
+    ```
+  </Tab>
+</Tabs>
+
+## Merged VS Code extensions
+
+When you combine Features, each Feature's `customizations.vscode.extensions` list is merged. Opening the container in VS Code installs all extensions from all Features automatically. For example, combining `go`, `python`, and `docker-in-docker` results in these extensions being installed:
+
+| Feature | Extension |
+|---|---|
+| `go` | `golang.Go` |
+| `python` | `ms-python.python`, `ms-python.vscode-pylance`, `ms-python.autopep8` |
+| `docker-in-docker` | `ms-azuretools.vscode-containers` |
+
+No manual extension installation is required.

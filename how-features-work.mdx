@@ -1,0 +1,222 @@
+---
+title: "How Features work"
+description: "Understand the Feature lifecycle, manifest format, and installation model"
+---
+
+<Note>
+  The authoritative specification for Dev Container Features is published at [containers.dev/implementors/features](https://containers.dev/implementors/features/).
+</Note>
+
+A Dev Container Feature is a folder containing exactly two required files:
+
+- **`devcontainer-feature.json`** — the manifest that declares the Feature's identity, options, environment variables, and VS Code customizations
+- **`install.sh`** — the shell script that runs inside the container to install the tool
+
+Supporting tools read the manifest, resolve dependencies, then execute `install.sh` for each requested Feature.
+
+## Anatomy of a Feature
+
+The folder structure for a Feature looks like this:
+
+```
+src/
+└── go/
+    ├── devcontainer-feature.json
+    └── install.sh
+```
+
+The folder name becomes the Feature's distribution identifier. The manifest contains all metadata; the script contains all installation logic.
+
+## The `devcontainer-feature.json` manifest
+
+Below is the real manifest for the Go Feature (`ghcr.io/devcontainers/features/go`):
+
+```jsonc src/go/devcontainer-feature.json
+{
+    "id": "go",
+    "version": "1.3.3",
+    "name": "Go",
+    "documentationURL": "https://github.com/devcontainers/features/tree/main/src/go",
+    "description": "Installs Go and common Go utilities. Auto-detects latest version and installs needed dependencies.",
+    "options": {
+        "version": {
+            "type": "string",
+            "proposals": [
+                "latest",
+                "none",
+                "1.24",
+                "1.23"
+            ],
+            "default": "latest",
+            "description": "Select or enter a Go version to install"
+        },
+        "golangciLintVersion": {
+            "type": "string",
+            "default": "latest",
+            "description": "Version of golangci-lint to install"
+        }
+    },
+    "init": true,
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "golang.Go"
+            ],
+            "settings": {
+                "github.copilot.chat.codeGeneration.instructions": [
+                    {
+                        "text": "This dev container includes Go and common Go utilities pre-installed and available on the `PATH`, along with the Go language extension for Go development."
+                    }
+                ]
+            }
+        }
+    },
+    "containerEnv": {
+        "GOROOT": "/usr/local/go",
+        "GOPATH": "/go",
+        "PATH": "/usr/local/go/bin:/go/bin:${PATH}"
+    },
+    "capAdd": [
+        "SYS_PTRACE"
+    ],
+    "securityOpt": [
+        "seccomp=unconfined"
+    ],
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/common-utils"
+    ]
+}
+```
+
+### Field reference
+
+<AccordionGroup>
+  <Accordion title="id">
+    A short, unique identifier for the Feature within its collection. Combined with the registry host and collection path to form the full Feature reference:
+
+    ```
+    ghcr.io/devcontainers/features/go
+    ```
+
+    The `id` must match the folder name under `src/`.
+  </Accordion>
+
+  <Accordion title="version">
+    The semantic version of the Feature itself — not the version of the tool being installed. Follows [semver](https://semver.org/) conventions.
+
+    When you reference a Feature in `devcontainer.json`, you pin to a version of the Feature package:
+
+    ```jsonc
+    // Pin to the major version of the Feature package
+    "ghcr.io/devcontainers/features/go:1": {}
+    ```
+  </Accordion>
+
+  <Accordion title="name">
+    A human-readable display name shown in tooling UIs and documentation. Does not affect installation behavior.
+  </Accordion>
+
+  <Accordion title="description">
+    A short description of what the Feature installs or configures. Used in tooling UIs and the generated documentation.
+  </Accordion>
+
+  <Accordion title="options">
+    A map of user-configurable options. Each option has:
+
+    - `type` — `"string"`, `"boolean"`, or `"integer"`
+    - `default` — the value used when the option is not specified
+    - `description` — shown in tooling UIs
+    - `proposals` (optional) — a list of suggested values for string options
+    - `enum` (optional) — a strict list of allowed values for string options
+
+    Options are passed to `install.sh` as environment variables. A string option named `golangciLintVersion` becomes the variable `$GOLANGCILINTVERSION` (uppercased).
+
+    ```jsonc devcontainer.json
+    "ghcr.io/devcontainers/features/go:1": {
+        "version": "1.23",
+        "golangciLintVersion": "latest"
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="containerEnv">
+    A map of environment variables that are set in the container at runtime. These persist for all processes in the container, not just the installation script.
+
+    The Go Feature sets `GOROOT`, `GOPATH`, and prepends the Go binaries to `PATH`:
+
+    ```jsonc
+    "containerEnv": {
+        "GOROOT": "/usr/local/go",
+        "GOPATH": "/go",
+        "PATH": "/usr/local/go/bin:/go/bin:${PATH}"
+    }
+    ```
+
+    The special token `${PATH}` references the container's existing `PATH` value so prepending does not discard existing entries.
+  </Accordion>
+
+  <Accordion title="customizations">
+    Tool-specific configuration applied when the dev container is opened. The `vscode` key is the most common and supports two sub-keys:
+
+    - `extensions` — a list of VS Code extension IDs to install automatically
+    - `settings` — VS Code workspace settings to apply
+
+    For the Go Feature, this installs the `golang.Go` extension and configures a Copilot code generation hint:
+
+    ```jsonc
+    "customizations": {
+        "vscode": {
+            "extensions": ["golang.Go"],
+            "settings": { ... }
+        }
+    }
+    ```
+
+    Extensions and settings from all Features are merged together by the supporting tool.
+  </Accordion>
+
+  <Accordion title="installsAfter">
+    An ordered list of Feature references that must be fully installed before this Feature runs its `install.sh`. This is how Features declare dependencies.
+
+    The Go Feature declares:
+
+    ```jsonc
+    "installsAfter": [
+        "ghcr.io/devcontainers/features/common-utils"
+    ]
+    ```
+
+    If `common-utils` is also in your `devcontainer.json`, the supporting tool installs it first. If it is not in your `devcontainer.json`, the ordering hint is ignored — `installsAfter` does not implicitly pull in dependencies.
+  </Accordion>
+</AccordionGroup>
+
+## Installation lifecycle
+
+When a supporting tool builds a dev container with Features, it follows this sequence:
+
+1. **Parse** `devcontainer.json` and collect all requested Features.
+2. **Fetch** each Feature's `devcontainer-feature.json` manifest from the OCI registry.
+3. **Resolve install order** using `installsAfter` declarations to build a dependency-aware sequence. Features with no ordering constraints may be installed in any order or in parallel.
+4. **Run `install.sh`** for each Feature in sequence, inside the container. The script receives the user-supplied option values as environment variables.
+5. **Apply `containerEnv`** values so they are available at runtime, not just during installation.
+6. **Apply VS Code customizations** (extensions and settings) when the container is opened in VS Code.
+
+## Environment variables set by Features
+
+Each Feature can contribute runtime environment variables via `containerEnv`. These are set for the container's lifetime — every terminal session and every process inside the container sees them.
+
+| Feature | Variable | Value |
+|---|---|---|
+| `go` | `GOROOT` | `/usr/local/go` |
+| `go` | `GOPATH` | `/go` |
+| `go` | `PATH` | `/usr/local/go/bin:/go/bin:${PATH}` |
+
+Variables from multiple Features are merged. If two Features set the same variable, behavior depends on the supporting tool's implementation — to avoid conflicts, use `${EXISTING_VAR}` references rather than hardcoding values.
+
+## VS Code customizations
+
+When you open a dev container in VS Code, extensions listed in each Feature's `customizations.vscode.extensions` are installed automatically in the container's VS Code server. Settings in `customizations.vscode.settings` are applied as workspace settings.
+
+This means adding the Go Feature to your `devcontainer.json` automatically installs the `golang.Go` extension — no manual extension installation required.
+
+Extensions and settings from all Features and from the top-level `devcontainer.json` `customizations` block are merged before being applied.

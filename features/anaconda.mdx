@@ -1,0 +1,53 @@
+---
+title: "Anaconda"
+description: "Installs the Anaconda distribution, including the conda package manager and a full-featured Python environment for data science."
+---
+
+This feature installs the [Anaconda Distribution](https://www.anaconda.com/), which bundles the `conda` package manager, Python, and a large collection of pre-built data science libraries. Anaconda is placed at `/usr/local/conda` and added to the `PATH`.
+
+## Usage
+
+```jsonc devcontainer.json
+"features": {
+  "ghcr.io/devcontainers/features/anaconda:1": {
+    "version": "latest"
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select or enter an Anaconda version to install.
+</ParamField>
+
+## Environment variables
+
+| Variable | Value |
+|---|---|
+| `CONDA_DIR` | `/usr/local/conda` |
+| `PATH` | `/usr/local/conda/bin:${PATH}` |
+
+## Using conda
+
+The `conda` package manager is available on the `PATH` after the container starts. Additional packages can be installed from the default Anaconda channel or any channel you configure:
+
+```bash
+conda install numpy pandas scikit-learn
+```
+
+To use a different Python version than the one bundled with Anaconda:
+
+```bash
+conda install python=3.7
+```
+
+To add or change channels, see the [conda channel configuration docs](https://docs.conda.io/projects/conda/en/latest/user-guide/concepts/channels.html).
+
+## Anaconda repository licensing
+
+Access to the Anaconda repository is covered by the [Anaconda Terms of Service](https://legal.anaconda.com/policies/en/?name=terms-of-service), which may require some organizations to obtain a commercial license. However, when used with **GitHub Codespaces** or **GitHub Actions**, all users are permitted to use the Anaconda repository, including organizations that would otherwise require a paid license for commercial activities.
+
+<Note>
+This feature works on recent versions of Debian/Ubuntu-based distributions and RHEL-based distributions (AlmaLinux, Rocky Linux, Fedora) with `bash` available. The `apt` package manager is required on Debian/Ubuntu.
+</Note>

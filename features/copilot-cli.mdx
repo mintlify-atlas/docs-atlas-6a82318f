@@ -1,0 +1,32 @@
+---
+title: "GitHub Copilot CLI"
+description: "Installs the GitHub Copilot CLI."
+---
+
+The GitHub Copilot CLI feature installs the `copilot` CLI tool into your dev container. It provides AI-powered suggestions for shell commands directly in your terminal.
+
+## Usage
+
+```jsonc devcontainer.json
+{
+  "features": {
+    "ghcr.io/devcontainers/features/copilot-cli:1": {
+      "version": "latest"
+    }
+  }
+}
+```
+
+## Options
+
+<ParamField path="version" type="string" default="latest">
+  Select the version of the GitHub Copilot CLI to install. Accepts `latest` or `prerelease`.
+</ParamField>
+
+## Notes
+
+<Note>
+  The GitHub Copilot CLI requires authentication with a GitHub account that has access to GitHub Copilot. Run `gh copilot --help` inside the container to get started.
+</Note>
+
+This feature installs after `ghcr.io/devcontainers/features/common-utils` when both are present.
